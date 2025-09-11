@@ -1,149 +1,228 @@
 #include <stdio.h>
+#include <string.h>
+
+// Função para calcular densidade demográfica
+float calcular_densidade(int populacao, float area) {
+    if (area <= 0) return 0; // Evita divisão por zero
+    return populacao / area;
+}
+
+// Função para exibir os dados de uma carta
+void exibir_carta(char estado[], char codigo[], char cidade[], int populacao, 
+                 float area, float pib, int pontos_turisticos, int numero_carta) {
+    printf("\n=== CARTA %d ===\n", numero_carta);
+    printf("País: %s\n", cidade);
+    printf("Estado: %s\n", estado);
+    printf("Código: %s\n", codigo);
+    printf("População: %d habitantes\n", populacao);
+    printf("Área: %.2f km²\n", area);
+    printf("PIB: R$ %.2f milhões\n", pib);
+    printf("Pontos Turísticos: %d\n", pontos_turisticos);
+    
+    float densidade = calcular_densidade(populacao, area);
+    printf("Densidade Demográfica: %.2f hab/km²\n", densidade);
+}
+
+// Função para ler os dados de uma carta do usuário
+void ler_carta(char estado[], char codigo[], char cidade[], int *populacao, 
+               float *area, float *pib, int *pontos_turisticos, int numero_carta) {
+    printf("\n=== INSERIR DADOS DA CARTA %d ===\n", numero_carta);
+    
+    printf("Estado (ex: SP): ");
+    scanf("%s", estado);
+    
+    printf("Código da carta (ex: SP001): ");
+    scanf("%s", codigo);
+    
+    printf("Nome da cidade/país: ");
+    scanf(" %[^\n]s", cidade); // Lê string com espaços
+    
+    printf("População (habitantes): ");
+    scanf("%d", populacao);
+    
+    printf("Área (km²): ");
+    scanf("%f", area);
+    
+    printf("PIB (milhões de R$): ");
+    scanf("%f", pib);
+    
+    printf("Número de pontos turísticos: ");
+    scanf("%d", pontos_turisticos);
+}
+
+// Função para comparar duas cartas baseado no atributo escolhido
+void comparar_cartas(char cidade1[], int populacao1, float area1, float pib1, 
+                    int pontos_turisticos1, float densidade1,
+                    char cidade2[], int populacao2, float area2, float pib2, 
+                    int pontos_turisticos2, float densidade2, int atributo) {
+    
+    char *nome_atributo;
+    float valor1, valor2;
+    int carta1_vencedora;
+    int eh_densidade = 0;
+    
+    // Determinar qual atributo será comparado
+    switch(atributo) {
+        case 1: // População
+            nome_atributo = "População";
+            valor1 = populacao1;
+            valor2 = populacao2;
+            carta1_vencedora = (valor1 > valor2);
+            break;
+            
+        case 2: // Área
+            nome_atributo = "Área";
+            valor1 = area1;
+            valor2 = area2;
+            carta1_vencedora = (valor1 > valor2);
+            break;
+            
+        case 3: // PIB
+            nome_atributo = "PIB";
+            valor1 = pib1;
+            valor2 = pib2;
+            carta1_vencedora = (valor1 > valor2);
+            break;
+            
+        case 4: // Pontos Turísticos
+            nome_atributo = "Pontos Turísticos";
+            valor1 = pontos_turisticos1;
+            valor2 = pontos_turisticos2;
+            carta1_vencedora = (valor1 > valor2);
+            break;
+            
+        case 5: // Densidade Demográfica
+            nome_atributo = "Densidade Demográfica";
+            valor1 = densidade1;
+            valor2 = densidade2;
+            // Para densidade, o menor valor vence (regra invertida)
+            carta1_vencedora = (valor1 < valor2);
+            eh_densidade = 1;
+            break;
+            
+        default:
+            nome_atributo = "População";
+            valor1 = populacao1;
+            valor2 = populacao2;
+            carta1_vencedora = (valor1 > valor2);
+    }
+    
+    // Exibir resultado da comparação
+    printf("\n\n=== RESULTADO DA COMPARAÇÃO ===\n");
+    printf("País 1: %s\n", cidade1);
+    printf("País 2: %s\n", cidade2);
+    printf("Atributo comparado: %s\n\n", nome_atributo);
+    
+    // Exibir valores formatados conforme o tipo de atributo
+    if (atributo == 1) { // População
+        printf("%s: %d habitantes\n", cidade1, (int)valor1);
+        printf("%s: %d habitantes\n", cidade2, (int)valor2);
+    } else if (atributo == 4) { // Pontos Turísticos
+        printf("%s: %d pontos\n", cidade1, (int)valor1);
+        printf("%s: %d pontos\n", cidade2, (int)valor2);
+    } else {
+        printf("%s: %.2f\n", cidade1, valor1);
+        printf("%s: %.2f\n", cidade2, valor2);
+    }
+    
+    printf("\n");
+    
+    // Determinar e exibir o vencedor
+    if (valor1 == valor2) {
+        printf("EMPATE! Ambos os países têm o mesmo valor no atributo %s.\n", nome_atributo);
+    } else if (carta1_vencedora) {
+        printf("VENCEDOR: %s\n", cidade1);
+        if (eh_densidade) {
+            printf("(Menor densidade demográfica vence)\n");
+        } else {
+            printf("(Maior valor no atributo vence)\n");
+        }
+    } else {
+        printf("VENCEDOR: %s\n", cidade2);
+        if (eh_densidade) {
+            printf("(Menor densidade demográfica vence)\n");
+        } else {
+            printf("(Maior valor no atributo vence)\n");
+        }
+    }
+}
+
+// Função para exibir o menu e obter a escolha do usuário
+int exibir_menu() {
+    int escolha;
+    
+    printf("\n\n=== MENU SUPER TRUNFO ===\n");
+    printf("Escolha o atributo para comparar as cartas:\n");
+    printf("1 - População\n");
+    printf("2 - Área\n");
+    printf("3 - PIB\n");
+    printf("4 - Pontos Turísticos\n");
+    printf("5 - Densidade Demográfica\n");
+    printf("0 - Sair\n");
+    printf("\nDigite sua escolha (0-5): ");
+    scanf("%d", &escolha);
+    
+    return escolha;
+}
 
 int main() {
-    // Dados da primeira cidade
-    char estado1[3], codigo1[4], cidade1[50];
-    unsigned long int populacao1;
+    printf("=== SUPER TRUNFO - COMPARAÇÃO DE CARTAS ===\n");
+    
+    // Variáveis para a Carta 1
+    char estado1[3], codigo1[10], cidade1[50];
+    int populacao1, pontos_turisticos1;
     float area1, pib1;
-    int pontos_turisticos1;
     
-    // Dados da segunda cidade
-    char estado2[3], codigo2[4], cidade2[50];
-    unsigned long int populacao2;
+    // Variáveis para a Carta 2
+    char estado2[3], codigo2[10], cidade2[50];
+    int populacao2, pontos_turisticos2;
     float area2, pib2;
-    int pontos_turisticos2;
     
-    // Leitura dos dados da primeira cidade
-    printf("=== CARTA 1 ===\n");
-    printf("Estado (2 letras): ");
-    scanf("%2s", estado1);
-    getchar();
+    // Ler os dados das duas cartas
+    ler_carta(estado1, codigo1, cidade1, &populacao1, &area1, &pib1, &pontos_turisticos1, 1);
+    ler_carta(estado2, codigo2, cidade2, &populacao2, &area2, &pib2, &pontos_turisticos2, 2);
     
-    printf("Código (3 caracteres): ");
-    scanf("%3s", codigo1);
-    getchar();
+    // Exibir dados das cartas
+    exibir_carta(estado1, codigo1, cidade1, populacao1, area1, pib1, pontos_turisticos1, 1);
+    exibir_carta(estado2, codigo2, cidade2, populacao2, area2, pib2, pontos_turisticos2, 2);
     
-    printf("Nome da Cidade: ");
-    scanf("%49[^\n]", cidade1);
-    getchar();
+    // Calcular densidades demográficas
+    float densidade1 = calcular_densidade(populacao1, area1);
+    float densidade2 = calcular_densidade(populacao2, area2);
     
-    printf("População: ");
-    scanf("%lu", &populacao1);
-    getchar();
+    int opcao;
     
-    printf("Área (km²): ");
-    scanf("%f", &area1);
-    getchar();
-    
-    printf("PIB (milhões de reais): ");
-    scanf("%f", &pib1);
-    getchar();
-    
-    printf("Número de Pontos Turísticos: ");
-    scanf("%d", &pontos_turisticos1);
-    getchar();
-    
-    // Cálculos para a primeira cidade
-    float densidade1 = (float)populacao1 / area1;
-    float pib_per_capita1 = (pib1 * 1000000) / populacao1; // Convertendo milhões para reais
-    float inverso_densidade1 = 1.0 / densidade1; // Quanto menor a densidade, maior este valor
-    float super_poder1 = (float)populacao1 + area1 + pib1 + (float)pontos_turisticos1 + 
-                        pib_per_capita1 + inverso_densidade1;
-    
-    // Leitura dos dados da segunda cidade
-    printf("\n=== CARTA 2 ===\n");
-    printf("Estado (2 letras): ");
-    scanf("%2s", estado2);
-    getchar();
-    
-    printf("Código (3 caracteres): ");
-    scanf("%3s", codigo2);
-    getchar();
-    
-    printf("Nome da Cidade: ");
-    scanf("%49[^\n]", cidade2);
-    getchar();
-    
-    printf("População: ");
-    scanf("%lu", &populacao2);
-    getchar();
-    
-    printf("Área (km²): ");
-    scanf("%f", &area2);
-    getchar();
-    
-    printf("PIB (milhões de reais): ");
-    scanf("%f", &pib2);
-    getchar();
-    
-    printf("Número de Pontos Turísticos: ");
-    scanf("%d", &pontos_turisticos2);
-    getchar();
-    
-    // Cálculos para a segunda cidade
-    float densidade2 = (float)populacao2 / area2;
-    float pib_per_capita2 = (pib2 * 1000000) / populacao2; // Convertendo milhões para reais
-    float inverso_densidade2 = 1.0 / densidade2; // Quanto menor a densidade, maior este valor
-    float super_poder2 = (float)populacao2 + area2 + pib2 + (float)pontos_turisticos2 + 
-                        pib_per_capita2 + inverso_densidade2;
-    
-    // Exibição dos resultados
-    printf("\n=== RESULTADOS ===\n");
-    
-    printf("\nCarta 1:\n");
-    printf("Estado: %s\n", estado1);
-    printf("Código: %s\n", codigo1);
-    printf("Nome da Cidade: %s\n", cidade1);
-    printf("População: %lu\n", populacao1);
-    printf("Área: %.2f km²\n", area1);
-    printf("PIB: %.2f milhões de reais\n", pib1);
-    printf("Número de Pontos Turísticos: %d\n", pontos_turisticos1);
-    printf("Densidade Populacional: %.2f hab/km²\n", densidade1);
-    printf("PIB per Capita: %.2f reais\n", pib_per_capita1);
-    printf("Super Poder: %.2f\n", super_poder1);
-    
-    printf("\nCarta 2:\n");
-    printf("Estado: %s\n", estado2);
-    printf("Código: %s\n", codigo2);
-    printf("Nome da Cidade: %s\n", cidade2);
-    printf("População: %lu\n", populacao2);
-    printf("Área: %.2f km²\n", area2);
-    printf("PIB: %.2f milhões de reais\n", pib2);
-    printf("Número de Pontos Turísticos: %d\n", pontos_turisticos2);
-    printf("Densidade Populacional: %.2f hab/km²\n", densidade2);
-    printf("PIB per Capita: %.2f reais\n", pib_per_capita2);
-    printf("Super Poder: %.2f\n", super_poder2);
-    
-    // Comparação das cartas
-    printf("\n=== COMPARAÇÃO DE CARTAS ===\n");
-    
-    // População (maior vence)
-    int pop_vencedor = populacao1 > populacao2;
-    printf("População: Carta %d venceu (%d)\n", pop_vencedor ? 1 : 2, pop_vencedor);
-    
-    // Área (maior vence)
-    int area_vencedor = area1 > area2;
-    printf("Área: Carta %d venceu (%d)\n", area_vencedor ? 1 : 2, area_vencedor);
-    
-    // PIB (maior vence)
-    int pib_vencedor = pib1 > pib2;
-    printf("PIB: Carta %d venceu (%d)\n", pib_vencedor ? 1 : 2, pib_vencedor);
-    
-    // Pontos Turísticos (maior vence)
-    int pontos_vencedor = pontos_turisticos1 > pontos_turisticos2;
-    printf("Pontos Turísticos: Carta %d venceu (%d)\n", pontos_vencedor ? 1 : 2, pontos_vencedor);
-    
-    // Densidade Populacional (menor vence)
-    int densidade_vencedor = densidade1 < densidade2;
-    printf("Densidade Populacional: Carta %d venceu (%d)\n", densidade_vencedor ? 1 : 2, densidade_vencedor);
-    
-    // PIB per Capita (maior vence)
-    int pib_capita_vencedor = pib_per_capita1 > pib_per_capita2;
-    printf("PIB per Capita: Carta %d venceu (%d)\n", pib_capita_vencedor ? 1 : 2, pib_capita_vencedor);
-    
-    // Super Poder (maior vence)
-    int super_poder_vencedor = super_poder1 > super_poder2;
-    printf("Super Poder: Carta %d venceu (%d)\n", super_poder_vencedor ? 1 : 2, super_poder_vencedor);
+    do {
+        // Exibir menu e obter escolha do usuário
+        opcao = exibir_menu();
+        
+        // Processar a escolha do usuário
+        switch(opcao) {
+            case 0:
+                printf("Saindo do jogo... Obrigado por jogar!\n");
+                break;
+                
+            case 1: // População
+            case 2: // Área
+            case 3: // PIB
+            case 4: // Pontos Turísticos
+            case 5: // Densidade Demográfica
+                comparar_cartas(cidade1, populacao1, area1, pib1, pontos_turisticos1, densidade1,
+                               cidade2, populacao2, area2, pib2, pontos_turisticos2, densidade2, opcao);
+                break;
+                
+            default:
+                printf("Opção inválida! Por favor, escolha uma opção entre 0 e 5.\n");
+        }
+        
+        // Pausa para o usuário ver o resultado
+        if (opcao != 0) {
+            printf("\nPressione Enter para continuar...");
+            getchar(); // Limpar buffer
+            getchar(); // Esperar Enter
+        }
+        
+    } while (opcao != 0);
     
     return 0;
 }
